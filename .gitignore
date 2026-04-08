@@ -73,3 +73,8 @@ config.json
 # API binaries files
 # =========================
 api
+
+# =========================
+# Other files
+# =========================
+read.me
