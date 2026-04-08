@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Xray SaaS Panel</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+}
+
+.header {
+  background: #1e293b;
+  padding: 15px;
+  font-size: 20px;
+}
+
+.container {
+  padding: 20px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+button {
+  background: #3b82f6;
+  border: none;
+  padding: 8px 12px;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+button.danger {
+  background: #ef4444;
+}
+
+input {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.qr-modal {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: rgba(0,0,0,0.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.qr-box {
+  background:#1e293b;
+  padding:20px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🚀 Xray Panel</div>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="card">
+    <h3>Login</h3>
+
+    <input id="username" placeholder="Username" /><br/><br/>
+    <input id="password" type="password" placeholder="Password" /><br/><br/>
+
+    <button onclick="login()">Войти</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+
+  <div class="card">
+    <button onclick="addUser()">➕ Добавить пользователя</button>
+    <button onclick="load()">🔄 Обновить</button>
+  </div>
+
+  <div id="users"></div>
+
+</div>
+
+</div>
+
+<!-- QR MODAL -->
+<div class="qr-modal" id="qrModal" onclick="closeQR()">
+  <div class="qr-box">
+    <img id="qrImg" width="250"/>
+  </div>
+</div>
+
+<script>
+
+let TOKEN = localStorage.getItem("token") || "";
+const API = "";
+
+if (TOKEN) showApp();
+
+function showApp() {
+  document.getElementById("login").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  load();
+}
+
+async function login() {
+  try {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+
+    if (!res.ok) {
+      alert("Неверный логин или пароль");
+      return;
+    }
+
+    const data = await res.json();
+
+    TOKEN = data.token;
+    localStorage.setItem("token", TOKEN);
+
+    showApp();
+
+  } catch (e) {
+    console.error(e);
+    alert("Ошибка подключения");
+  }
+}
+
+async function addUser() {
+  await fetch("/clients", {
+    method:"POST",
+    headers:{Authorization:"Bearer "+TOKEN}
+  });
+  load();
+}
+
+async function load() {
+  const res = await fetch("/clients", {
+    headers:{Authorization:"Bearer "+TOKEN}
+  });
+
+  const users = await res.json();
+
+  const container = document.getElementById("users");
+  container.innerHTML = "";
+
+  for (const u of users) {
+    const linkRes = await fetch("/link/" + u.uuid, {
+      headers:{Authorization:"Bearer "+TOKEN}
+    });
+
+    const linkData = await linkRes.json();
+
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <div class="row">
+        <div>
+          <b>${u.uuid}</b><br/>
+          <small>${linkData.link}</small>
+        </div>
+        <div>
+          <button onclick="copy('${linkData.link}')">📋</button>
+          <button onclick="showQR('${u.uuid}')">🔳</button>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(div);
+  }
+}
+
+function copy(text) {
+  navigator.clipboard.writeText(text);
+  alert("Скопировано");
+}
+
+function showQR(uuid) {
+  document.getElementById("qrImg").src = "/qr/" + uuid;
+  document.getElementById("qrModal").style.display = "flex";
+}
+
+function closeQR() {
+  document.getElementById("qrModal").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
