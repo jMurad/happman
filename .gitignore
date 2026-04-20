@@ -72,7 +72,9 @@ config.json
 # =========================
 # API binaries files
 # =========================
-api
+api/**
+!api/**/
+!api/**/*.go
 
 # =========================
 # Other files
