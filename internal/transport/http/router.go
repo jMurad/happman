@@ -9,7 +9,7 @@ import (
 
 func SetupRouter(
 	authHandler *handlers.AuthHandler,
-	clientHandler *handlers.ClientHandler,
+	clientHandler *handlers.VlessHandler,
 ) *gin.Engine {
 
 	r := gin.Default()

@@ -17,19 +17,19 @@ func Run() {
 	dbConn := db.NewPostgres()
 
 	// --- repositories ---
-	clientRepo := postgres.NewClientRepo(dbConn)
+	vlessRepo := postgres.NewVlessRepo(dbConn)
 	userRepo := postgres.NewUserRepo(dbConn)
 
 	// --- services ---
-	clientService := service.NewClientService(clientRepo)
+	vlessService := service.NewVlessService(vlessRepo)
 	authService := service.NewAuthService(userRepo)
 
 	// --- handlers ---
-	clientHandler := handlers.NewClientHandler(clientService)
+	vlessHandler := handlers.NewVlessHandler(vlessService)
 	authHandler := handlers.NewAuthHandler(authService)
 
 	// --- router ---
-	r := http.SetupRouter(authHandler, clientHandler)
+	r := http.SetupRouter(authHandler, vlessHandler)
 
 	r.Run(":8080")
 }
