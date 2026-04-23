@@ -9,22 +9,22 @@ import (
 
 func SetupRouter(
 	authHandler *handlers.AuthHandler,
-	clientHandler *handlers.VlessHandler,
+	vlessHandler *handlers.VlessHandler,
 ) *gin.Engine {
 
 	r := gin.Default()
 
 	r.Static("/", "./web")
 
-	// 🔓 публичный
+	// публичный
 	r.POST("/login", authHandler.Login)
 
-	// 🔒 защищённые
+	// защищённые
 	api := r.Group("/")
-	api.Use(auth.Middleware()) // 👈 ВОТ ОН
+	api.Use(auth.Middleware())
 	{
-		api.POST("/clients", clientHandler.Create)
-		api.GET("/clients", clientHandler.List)
+		api.POST("/vless", vlessHandler.Create)
+		api.GET("/vless", vlessHandler.List)
 	}
 
 	return r
